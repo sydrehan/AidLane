@@ -14,6 +14,8 @@ const tests=[
 ['cafe','How much is a cappuccino?','cappuccino'],
 ['cafe','Are you open on Sundays?','opening hours'],
 ['cafe','What vegan options are there?','vegan'],
+['cafe','Can I get a vegan meal?','vegan'],
+['cafe','I am looking for vegetarian meals','vegan'],
 ['cafe','Can I book a table for 4?','book a table'],
 ['cafe','Can I get takeaway?','takeaway'],
 ['cafe','Is gluten free food available?','gluten-free'],
