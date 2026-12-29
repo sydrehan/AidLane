@@ -59,3 +59,8 @@ document.querySelectorAll('[data-open-work]').forEach(button=>button.addEventLis
 workDialog.querySelector('.work-close').addEventListener('click',()=>workDialog.close());
 workDialog.addEventListener('click',e=>{if(e.target===workDialog){const r=workDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)workDialog.close()}});
 workDialog.addEventListener('close',()=>{if(workTrigger)workTrigger.focus()});
+
+const waWidget=document.getElementById('whatsappWidget'),waSummary=waWidget.querySelector('summary');
+document.getElementById('waClose').addEventListener('click',()=>{waWidget.open=false;waSummary.focus()});
+document.addEventListener('click',e=>{if(waWidget.open&&!waWidget.contains(e.target))waWidget.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&waWidget.open){waWidget.open=false;waSummary.focus()}});
