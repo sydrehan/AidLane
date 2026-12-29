@@ -44,6 +44,44 @@ function cleanConfig(o){
  let accent=/^#[\da-f]{6}$/i.test(String(o.accent||''))?o.accent:'#32745e';
  return {id:String(o.id||uniqueId()).slice(0,100),name,industry:String(o.industry||'Other business').trim().slice(0,80),assistant:String(o.assistant||name+' Assistant').trim().slice(0,120),welcome:String(o.welcome||'Hi! Ask me about our business and services.').trim().slice(0,500),accent,quick:(Array.isArray(o.quick)?o.quick:[]).map(x=>String(x).trim().slice(0,130)).filter(Boolean).slice(0,4),faqs,sample:!!o.sample};
 }
+/* Safe workspace naming: repair legacy repeated suffixes without removing records. */
+const copySuffix=/(?:\s*\(copy(?:\s+\d+)?\)|\s*\((?:c|co|cop|copy(?:\s+\d+)?)?)\s*$/i;
+function baseCopyName(value){let n=String(value||'').trim();while(copySuffix.test(n)){const next=n.replace(copySuffix,'').trim();if(next===n)break;n=next}return n||'Business'}
+function isCopyName(value){return copySuffix.test(String(value||'').trim())}
+function nameKey(value){return String(value||'').trim().toLocaleLowerCase()}
+function uniqueCopyName(name,existing=[]){const base=baseCopyName(name).slice(0,80).trim()||'Business';const taken=new Set(existing.map(x=>nameKey(typeof x==='string'?x:x.name)));for(let i=1;i<10000;i++){const candidate=base+' (copy '+i+')';if(!taken.has(nameKey(candidate)))return candidate}return base+' (copy '+uniqueId().slice(0,8)+')'}
+function repairConfigs(values){
+ const result=Object.create(null),used=new Set();
+ const source=Array.isArray(values)?values:[];
+ // Keep pinned demo names first, then repair legacy copies in creation order.
+ const ordered=[...source].sort((a,b)=>Number(!['hotel','cafe'].includes(a?.id))-Number(!['hotel','cafe'].includes(b?.id)));
+ for(const raw of ordered.slice(0,35)){
+  try{if(!raw||!raw.id||['__proto__','constructor','prototype'].includes(String(raw.id)))continue;
+   const original=String(raw.name||'').trim(),isLegacy=!['hotel','cafe'].includes(raw.id)&&isCopyName(original);
+   let name=original;
+   if(isLegacy){const base=baseCopyName(original);const simple=original.match(/^(.*)\s+\(copy (\d+)\)$/i);
+    const cleanNumbered=simple&&baseCopyName(simple[1])===simple[1].trim()&&!used.has(nameKey(original));
+    name=cleanNumbered?original:uniqueCopyName(base,[...used]);
+   }
+   if(used.has(nameKey(name)))name=uniqueCopyName(name,[...used]);
+   const oldAssistant=String(raw.assistant||'').trim(),legacyTitle=baseCopyName(oldAssistant.replace(/\s+Assist(?:a(?:n(?:t)?)?)?$/i,'').trim()),autoTitle=oldAssistant===(original+' Assistant').slice(0,120)||oldAssistant.startsWith(original+' Assistant')||(isLegacy&&nameKey(legacyTitle)===nameKey(baseCopyName(original)));
+   const cfg=cleanConfig({...raw,name,assistant:autoTitle?name+' Assistant':raw.assistant});
+   if(!result[cfg.id]){result[cfg.id]=cfg;used.add(nameKey(cfg.name))}
+  }catch{}
+ }
+ return result;
+}
+function duplicateCleanupCandidates(workspaces,leads=[]){
+ const list=Object.values(workspaces||{}),keep=new Set(),candidates=[];
+ const signature=c=>JSON.stringify([nameKey(baseCopyName(c.name)),c.industry,c.welcome,c.accent,c.quick,c.faqs]);
+ const leadIds=new Set(leads.map(l=>l.workspaceId));
+ // Originals and used workspaces are preserved, as are custom assistant names.
+ const sorted=[...list].sort((a,b)=>Number(isCopyName(a.name)&&!leadIds.has(a.id))-Number(isCopyName(b.name)&&!leadIds.has(b.id)));
+ for(const c of sorted){const key=signature(c),copy=isCopyName(c.name),autoTitle=c.assistant===c.name+' Assistant';
+  if(copy&&autoTitle&&!leadIds.has(c.id)&&keep.has(key))candidates.push(c.id);else keep.add(key);
+ }
+ return candidates;
+}
 function newConfig(name,industry){const n=String(name||'New business').trim();return cleanConfig({name:n,industry,assistant:n+' Assistant',welcome:'Hi! Welcome to '+n+'. Ask me about our business. ',accent:'#32745e',quick:[],faqs:[],sample:false})}
 function score(q,f){
  const query=tokens(q),question=tokens(f.question),keywords=tokens(f.keywords),raw=norm(q),fragments=String(f.keywords||'').split(',').map(norm).filter(Boolean);
@@ -73,5 +111,5 @@ function respond(config,input){
  return {kind:/\b(book|reservation|reserve|availability)\b/.test(norm(best.f.question))?'handover':'answer',text:best.f.answer,source:best.f.question};
 }
 function unknown(c){return {kind:'unknown',text:'I don’t have an approved answer to that in '+c.name+'’s current knowledge base. I can only answer questions about this business. Try a suggested question or request human help.',source:null}}
-return {freshDemo,cleanConfig,newConfig,respond,uniqueId,clone,score,norm,tokens};
+return {freshDemo,cleanConfig,newConfig,respond,uniqueId,clone,score,norm,tokens,baseCopyName,isCopyName,uniqueCopyName,repairConfigs,duplicateCleanupCandidates,nameKey};
 });
