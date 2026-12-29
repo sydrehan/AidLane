@@ -49,3 +49,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .wa-panel-body{padding:14px;display:grid;gap:8px}.wa-panel-body p{font-size:.8rem;color:#4e6855;margin:0 0 2px}.wa-panel-note{font-size:.65rem;color:#667c6b;line-height:1.35}
 @media(max-width:850px){.wa-contact-links{grid-template-columns:1fr}}
 @media(max-width:560px){.wa-widget{right:13px;bottom:max(13px,env(safe-area-inset-bottom))}.wa-widget>summary{height:50px;min-height:50px;padding:12px}.wa-widget>summary span{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}.wa-panel{bottom:62px}.wa-contact-links{grid-template-columns:1fr}.contact-section{padding-bottom:75px}}
+/* Brand-vector WhatsApp glyph: filled geometry prevents double outlines. */
+.wa-widget>summary>.ico,.wa-panel-icon .ico,.wa-number-icon .ico{fill:currentColor;stroke:none;stroke-width:0}
+.wa-widget>summary{min-height:58px;background:#168d47;border-color:#137d41;padding:12px 17px}
+.wa-widget>summary>.ico{width:31px;height:31px}
+.wa-widget>summary:hover{background:#117a3d}
+.wa-panel{bottom:70px}
+.wa-panel-icon .ico{width:26px;height:26px}.wa-number-icon .ico{width:23px;height:23px}
+@media(max-width:560px){.wa-widget>summary{width:62px;height:62px;min-height:62px;padding:0;gap:0;border-radius:50%;background:#1aab55;border:1px solid #179447;box-shadow:0 6px 17px #133b2a55}.wa-widget>summary>.ico{width:38px;height:38px}.wa-panel{bottom:73px}}
