@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+<defs><linearGradient id="body" x1="30" y1="18" x2="87" y2="99" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#D8EFCC"/></linearGradient><linearGradient id="screen" x1="32" y1="39" x2="88" y2="79" gradientUnits="userSpaceOnUse"><stop stop-color="#284E3D"/><stop offset="1" stop-color="#12362C"/></linearGradient></defs>
+<circle cx="60" cy="60" r="57" fill="#DFF3B8"/>
+<path d="M60 29V19" stroke="#32745E" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="17" r="5" fill="#70A14B"/>
+<rect x="16" y="49" width="17" height="25" rx="8.5" fill="#7DB55B"/><rect x="87" y="49" width="17" height="25" rx="8.5" fill="#7DB55B"/>
+<rect x="24" y="28" width="72" height="65" rx="25" fill="url(#body)" stroke="#56806A" stroke-width="3"/>
+<rect x="33" y="39" width="54" height="38" rx="15" fill="url(#screen)"/>
+<path d="M43 55q6-8 12 0m10 0q6-8 12 0" stroke="#D9FA85" stroke-width="3.8" stroke-linecap="round"/>
+<path d="M53 63q7 7 14 0" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+<circle cx="42" cy="66" r="2" fill="#88AA71"/><circle cx="78" cy="66" r="2" fill="#88AA71"/>
+<path d="M45 90v8m30-8v8" stroke="#56806A" stroke-width="5" stroke-linecap="round"/>
+<path d="M100 21l2.6 5.5 6.4 1.5-6.4 1.5-2.6 5.5-2.6-5.5L91 28l6.4-1.5L100 21z" fill="#669649"/>
+</svg>

@@ -12,6 +12,7 @@ function load(){
  return memory.state?E.clone(memory.state):blankState();
 }
 function save(state){memory.state=E.clone(state);try{localStorage.setItem(STORAGE,JSON.stringify(state));return true}catch{return false}}
+const sampleIcon=type=>{const icon=document.createElement('span');icon.className='sample-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=type==='cafe'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9Zm13 1h2a3 3 0 1 1 0 6h-2M3 21h17M8 3v3m5-3v3"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V3h14v18M2 21h20M9 7h1m4 0h1M9 11h1m4 0h1M9 15h1m4 0h1m-5 6v-3h4v3"/></svg>';return icon};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 function status(id,msg,error=false){const n=$(id);if(!n)return;n.textContent=msg;n.classList.toggle('error',error)}
 function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -23,12 +24,13 @@ function storeLead(cfg,input){
 function createChat(mount,cfg,onLead){
  mount.replaceChildren();
  const chat=el('div','chat');chat.style.setProperty('--accent',cfg.accent);
- const head=el('div','chat-head'),avatar=el('span','chat-avatar',cfg.name.trim().slice(0,1).toUpperCase()),identity=el('div','chat-identity'),title=el('b','',cfg.assistant),sub=el('small','','');
- sub.textContent=cfg.name+' · '+cfg.industry;identity.append(title,sub);head.append(avatar,identity,el('span','chat-status','TEST MODE'));
+ const head=el('div','chat-head'),avatar=el('span','chat-avatar'),identity=el('div','chat-identity'),title=el('b','',cfg.assistant),sub=el('small','','');
+ const mascot=el('img','mascot');mascot.src='lane-mascot.svg';mascot.alt='Lane, the friendly assistant mascot';avatar.append(mascot);
+ sub.textContent=cfg.name;identity.append(title,sub);head.append(avatar,identity,el('span','chat-status','Demo'));
  const messages=el('div','messages');messages.setAttribute('role','log');messages.setAttribute('aria-live','polite');messages.setAttribute('aria-label','Conversation');const announcement=el('span','sr-only');announcement.setAttribute('role','status');announcement.setAttribute('aria-live','polite');
  const quick=el('div','quick-row');quick.setAttribute('aria-label','Suggested questions');
- const form=el('form','chat-form'),q=el('input');q.type='text';q.id='chatQuestion';q.maxLength=800;q.required=true;q.autocomplete='off';q.placeholder='Ask a business question…';q.setAttribute('aria-label','Your question');const send=el('button','chat-send','➤');send.type='submit';send.setAttribute('aria-label','Send question');form.append(q,send);
- const actions=el('div','chat-actions'),human=el('button','','Request human help');human.type='button';human.setAttribute('aria-expanded','false');actions.append(human,el('small','','Knowledge-based assistant'));
+ const form=el('form','chat-form'),q=el('input');q.type='text';q.id='chatQuestion';q.maxLength=800;q.required=true;q.autocomplete='off';q.placeholder='Ask me anything about this business…';q.setAttribute('aria-label','Your question');const send=el('button','chat-send');send.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>';send.type='submit';send.setAttribute('aria-label','Send question');form.append(q,send);
+ const actions=el('div','chat-actions'),human=el('button','','Request human help');human.type='button';human.setAttribute('aria-expanded','false');actions.append(human,el('small','','Powered by sample FAQs'));
  const hand=el('form','handover');hand.hidden=true;
  hand.innerHTML='<h3>Prepare a test enquiry</h3><p>Use fictional details only. This request is saved locally, not transmitted or booked.</p><div class="form-grid"><label>Sample name<input name="name" maxlength="80" placeholder="e.g. Demo Guest" required></label><label>Preferred date (optional)<input name="date" type="date"></label></div><label>Sample contact (optional)<input name="contact" maxlength="80" placeholder="e.g. guest@example.test"></label><label>What do you need?<textarea name="details" rows="2" required maxlength="500" placeholder="e.g. Two guests, Saturday evening"></textarea></label><div class="settings-actions"><button class="btn primary small" type="submit">Save test enquiry</button><button type="button" class="btn outline small" id="cancelHandover">Cancel</button></div><p class="success-note" id="handoverStatus" role="status"></p>';
  chat.append(head,messages,quick,form,actions,hand,announcement);mount.append(chat);
@@ -37,7 +39,7 @@ function createChat(mount,cfg,onLead){
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  function scrollChat(smooth=false){if(smooth&&!prefersReduced())messages.scrollTo({top:messages.scrollHeight,behavior:'smooth'});else messages.scrollTop=messages.scrollHeight}
  function bubble(text,kind,source){const b=el('div','bubble '+kind,text);if(source)b.append(el('span','bubble-source','Based on: '+source));messages.append(b);scrollChat(true);return b}
- function setBusy(flag){busy=flag;send.disabled=flag;quick.querySelectorAll('button').forEach(b=>b.disabled=flag);head.querySelector('.chat-status').textContent=flag?'TYPING…':'TEST MODE';chat.classList.toggle('is-typing',flag)}
+ function setBusy(flag){busy=flag;send.disabled=flag;quick.querySelectorAll('button').forEach(b=>b.disabled=flag);head.querySelector('.chat-status').textContent=flag?'Typing…':'Demo';chat.classList.toggle('is-typing',flag)}
  function showHandover(prefill=''){hand.hidden=false;human.setAttribute('aria-expanded','true');if(prefill&&!hand.elements.details.value)hand.elements.details.value=prefill;hand.querySelector('input[name=name]').focus()}
  function hideHandover(){hand.hidden=true;human.setAttribute('aria-expanded','false');human.focus()}
  function cancelReply(){running++;setBusy(false);messages.setAttribute('aria-live','polite');messages.querySelectorAll('.typing-indicator,.streaming-reply').forEach(n=>n.remove())}
@@ -60,7 +62,7 @@ function createChat(mount,cfg,onLead){
   if(result.kind==='handover'||result.kind==='unknown'){const btn=el('button','icon-btn','Prepare enquiry');btn.type='button';btn.style.marginTop='8px';btn.addEventListener('click',()=>showHandover(v));b.append(document.createElement('br'),btn)}
   messages.setAttribute('aria-live','polite');announcement.textContent=result.text;setBusy(false);scrollChat(true);
  }
- cfg.quick.forEach(x=>{const b=el('button','',x);b.type='button';b.addEventListener('click',()=>ask(x));quick.append(b)});if(!cfg.quick.length)quick.hidden=true;
+ if(cfg.quick.length)quick.append(el('span','quick-label','Try asking'));cfg.quick.forEach(x=>{const b=el('button','',x);b.type='button';b.addEventListener('click',()=>ask(x));quick.append(b)});if(!cfg.quick.length)quick.hidden=true;
  form.addEventListener('submit',e=>{e.preventDefault();if(!busy){ask(q.value);q.focus()}});
  human.addEventListener('click',()=>hand.hidden?showHandover():hideHandover());
  hand.querySelector('#cancelHandover').addEventListener('click',hideHandover);
@@ -71,9 +73,9 @@ function createChat(mount,cfg,onLead){
 }
 if(document.body.dataset.page==='assistant'){
  const id=new URLSearchParams(location.search).get('business')==='cafe'?'cafe':'hotel',c=E.freshDemo(id);
- $('#hotelDemo').classList.toggle('active',id==='hotel');$('#cafeDemo').classList.toggle('active',id==='cafe');document.title=c.assistant+' | AidLane demo';createChat($('#chatMount'),c,()=>{});return;
+ $('#hotelDemo').classList.toggle('active',id==='hotel');$('#cafeDemo').classList.toggle('active',id==='cafe');document.title=c.assistant+' | AidLane demo';$('#hotelDemo').prepend(sampleIcon('hotel'));$('#cafeDemo').prepend(sampleIcon('cafe'));const chat=createChat($('#chatMount'),c,()=>{});$('#resetConversation').addEventListener('click',chat.reset);return;
 }
-let state=load(),active=state.active,tab='knowledge',editing=-1,chatControl=null,copyFrom=null;
+let state=load(),active='hotel',tab='knowledge',editing=-1,chatControl=null,copyFrom=null;
 const cfg=()=>state.workspaces[active];
 function persist(){state.active=active;return save(state)}
 function syncLeads(){state.leads=load().leads;}
@@ -82,8 +84,9 @@ function refreshWorkspaceList(){
  list.replaceChildren();
  for(const id of ['hotel','cafe']){
   const c=state.workspaces[id];if(!c)continue;
-  const b=el('button','workspace');b.type='button';b.setAttribute('aria-pressed',String(c.id===active));b.append(el('strong','',c.name),el('small','',id==='hotel'?'Hotel demo':'Restaurant demo'));b.addEventListener('click',()=>{active=c.id;syncLeads();persist();render()});list.append(b);
+  const b=el('button','workspace');b.type='button';b.setAttribute('aria-pressed',String(c.id===active));b.append(sampleIcon(id),el('strong','',id==='hotel'?'Hotel':'Café'));b.setAttribute('title',c.name);b.addEventListener('click',()=>{active=c.id;syncLeads();persist();render()});list.append(b);
  }
+ if(!['hotel','cafe'].includes(active)){const pill=el('span','custom-pill','Custom assistant');list.append(pill)}
  manager.hidden=!custom.length;selector.replaceChildren();const placeholder=el('option','','Choose a saved workspace');placeholder.value='';selector.append(placeholder);
  for(const c of custom){const o=el('option','',c.name);o.value=c.id;selector.append(o)}
  selector.value=custom.some(c=>c.id===active)?active:'';
