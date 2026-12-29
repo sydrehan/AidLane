@@ -35,3 +35,27 @@ document.querySelector("[data-ai-plan]").addEventListener("click",()=>{document.
 const tabButtons=[...document.querySelectorAll("[data-tab]")];
 tabButtons.forEach((b,i)=>b.addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;e.preventDefault();const next=e.key==="Home"?0:e.key==="End"?tabButtons.length-1:(i+(e.key==="ArrowRight"?1:-1)+tabButtons.length)%tabButtons.length;chooseTab(tabButtons[next].dataset.tab);tabButtons[next].focus()}));
 chooseTab("hotel");
+
+/* Portfolio filters and case study viewer. */
+const workCards=[...document.querySelectorAll('.work-card')],workFilters=[...document.querySelectorAll('[data-work-filter]')];
+workFilters.forEach(filter=>filter.addEventListener('click',()=>{
+ const kind=filter.dataset.workFilter;
+ workFilters.forEach(f=>f.setAttribute('aria-pressed',String(f===filter)));
+ workCards.forEach(c=>c.hidden=kind!=='all'&&c.dataset.kind!==kind);
+ const count=workCards.filter(c=>!c.hidden).length;
+ document.getElementById('workCount').textContent=count+' project'+(count===1?'':'s');
+}));
+const workDialog=document.getElementById('workDialog'),workDialogBody=document.getElementById('workDialogBody');
+let workTrigger;
+document.querySelectorAll('[data-open-work]').forEach(button=>button.addEventListener('click',()=>{
+ const card=workCards.find(c=>c.dataset.project===button.dataset.openWork);if(!card)return;
+ const visual=card.querySelector('.work-art'),v=document.createElement('div');v.className='work-dialog-visual';v.style.cssText=visual.style.cssText;
+ Array.from(visual.children).filter(n=>!n.classList.contains('work-view')).forEach(n=>v.append(n.cloneNode(true)));
+ const copy=document.createElement('div');copy.className='work-dialog-copy';
+ const label=card.querySelector('.work-label').cloneNode(true),title=document.createElement('h3');title.id='workDialogTitle';title.textContent=card.querySelector('h3').textContent;
+ const lead=card.querySelector('.work-headline').cloneNode(true);copy.append(label,title,lead,card.querySelector('.work-detail').content.cloneNode(true),card.querySelector('.work-status').cloneNode(true));
+ workDialogBody.replaceChildren(v,copy);workTrigger=button;workDialog.showModal();workDialog.scrollTop=0;workDialog.querySelector('.work-close').focus();
+}));
+workDialog.querySelector('.work-close').addEventListener('click',()=>workDialog.close());
+workDialog.addEventListener('click',e=>{if(e.target===workDialog){const r=workDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)workDialog.close()}});
+workDialog.addEventListener('close',()=>{if(workTrigger)workTrigger.focus()});
